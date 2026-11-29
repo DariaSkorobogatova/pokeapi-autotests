@@ -158,6 +158,36 @@ def test_get_pokemon_list_next_points_to_following_page(pokeapi):
     assert next_params["limit"] == [str(limit)]
 
 
+def test_get_pokemon_list_last_page_has_no_next(pokeapi):
+    limit = 5
+
+    first_response = pokeapi.get_pokemon_list()
+    assert first_response.status_code == 200
+    total_pokemon = first_response.json()["count"]
+
+    # берем такой offset, чтобы оказаться на последней странице, а не за ее пределами
+    last_response = pokeapi.get_pokemon_list(limit=limit, offset=total_pokemon - limit)
+    assert last_response.status_code == 200
+    body = last_response.json()
+    assert body["next"] is None
+    assert len(body["results"]) == limit
+
+
+def test_get_pokemon_list_offset_beyond_end_returns_empty_results(pokeapi):
+    first_response = pokeapi.get_pokemon_list()
+    assert first_response.status_code == 200
+    total_pokemon = first_response.json()["count"]
+
+    # берем такой offset, чтобы оказаться за пределами последней страницы
+    response = pokeapi.get_pokemon_list(offset=total_pokemon)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["next"] is None
+    assert body["results"] == []
+
+
+
+
 
 
 

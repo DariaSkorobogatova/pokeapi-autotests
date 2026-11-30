@@ -13,3 +13,6 @@ class BaseClient:
     def get(self, path: str, **kwargs) -> requests.Response:
         url = f"{self.base_url}/{path.lstrip('/')}"
         return self.session.get(url, timeout=self.timeout, **kwargs)
+
+    def get_by_url(self, url: str) -> requests.Response:
+        return self.session.get(url, timeout=self.timeout)

@@ -193,20 +193,18 @@ def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
     first_page_response = pokeapi.get_pokemon_list(limit=limit, offset=offset)
     assert first_page_response.status_code == 200
     body = first_page_response.json()
-    first_page_results = [pokemon["name"] for pokemon in body["results"]]
-    next_url: str = first_page_response.json()["next"]
-    # parse_qs превращает query-параметры в словарь: {"offset": ["103"], "limit": ["3"]}
-    next_params = parse_qs(urlparse(next_url).query)
-    next_offset = int(next_params["offset"][0])
-    next_limit = int(next_params["limit"][0])
+    first_page_names = [pokemon["name"] for pokemon in body["results"]]
+    next_url: str = body["next"]
 
-    second_page_response = pokeapi.get_pokemon_list(limit=next_limit, offset=next_offset)
+    second_page_response = pokeapi.get_by_url(next_url)
     assert second_page_response.status_code == 200
     body = second_page_response.json()
-    second_page_results = [pokemon["name"] for pokemon in body["results"]]
-    assert len(second_page_results) == limit
-    total_results = first_page_results + second_page_results
-    assert len(total_results) == len(set(total_results))
+    second_page_names = [pokemon["name"] for pokemon in body["results"]]
+    assert len(second_page_names) == limit
+    # пересечение множеств, если общих покемонов нет, получаем пустое множество set()
+    common = set(first_page_names) & set(second_page_names)
+    # пустое множество - это False, а not False - это True, соответственно assert пройдет
+    assert not common, f"Покемоны повторяются на обеих страницах: {common}"
 
 
 

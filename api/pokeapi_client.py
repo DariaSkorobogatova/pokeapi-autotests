@@ -14,4 +14,5 @@ class PokeApiClient(BaseClient):
     def get_pokemon_list(self, limit: int | None = None, offset: int | None = None) -> requests.Response:
         return self.get("/pokemon/", params={"limit": limit, "offset": offset})
 
-
+    def get_type(self, name_or_id: str | int) -> requests.Response:
+        return self.get(f"/type/{name_or_id}")

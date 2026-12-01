@@ -207,6 +207,18 @@ def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
     assert not common, f"Покемоны повторяются на обеих страницах: {common}"
 
 
+def test_get_electric_type_contains_pikachu(pokeapi):
+    response = pokeapi.get_type("electric")
+
+    assert response.status_code == 200
+    body = response.json()
+    pokemon_names = [entry["pokemon"]["name"] for entry in body["pokemon"]]
+    assert "pikachu" in pokemon_names
+
+
+
+
+
 
 
 

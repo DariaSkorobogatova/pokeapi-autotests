@@ -16,3 +16,7 @@ class PokeApiClient(BaseClient):
 
     def get_type(self, name_or_id: str | int) -> requests.Response:
         return self.get(f"/type/{name_or_id}")
+
+    def get_ability(self, name_or_id: str | int) -> requests.Response:
+        return self.get(f"/ability/{name_or_id}")
+

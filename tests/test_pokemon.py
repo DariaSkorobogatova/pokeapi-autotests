@@ -207,13 +207,19 @@ def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
     assert not common, f"Покемоны повторяются на обеих страницах: {common}"
 
 
-def test_get_electric_type_contains_pikachu(pokeapi):
-    response = pokeapi.get_type("electric")
+@pytest.mark.parametrize("type, expected_name", [
+    ("electric", "pikachu"),
+    ("water", "squirtle"),
+    ("grass", "bulbasaur"),
+    ("fire", "charmander")
+])
+def test_get_type_contains_expected_pokemon(pokeapi, type, expected_name):
+    response = pokeapi.get_type(type)
 
     assert response.status_code == 200
     body = response.json()
     pokemon_names = [entry["pokemon"]["name"] for entry in body["pokemon"]]
-    assert "pikachu" in pokemon_names
+    assert expected_name in pokemon_names
 
 
 

@@ -222,6 +222,17 @@ def test_get_type_contains_expected_pokemon(pokeapi, type, expected_name):
     assert expected_name in pokemon_names
 
 
+def test_get_ability_magician_returns_magician_in_eng_language(pokeapi):
+    response = pokeapi.get_ability("magician")
+
+    assert response.status_code == 200
+    body = response.json()
+    eng_name = [entry["name"] for entry in body["names"] if entry["language"]["name"] == "en"]
+    assert len(eng_name) == 1
+    assert "Magician" in eng_name
+
+
+
 
 
 

@@ -232,6 +232,25 @@ def test_get_ability_magician_returns_magician_in_eng_language(pokeapi):
     assert "Magician" in eng_name
 
 
+def test_get_pokemon_type_urls_lead_to_matching_types(pokeapi):
+    pokemon_name = "bulbasaur"  # два типа: grass и poison
+
+    pokemon_response = pokeapi.get_pokemon(pokemon_name)
+    assert pokemon_response.status_code == 200
+
+    for entry in pokemon_response.json()["types"]:
+        type_name = entry["type"]["name"]
+        type_response = pokeapi.get_by_url(entry["type"]["url"])
+
+        assert type_response.status_code == 200
+        type_body = type_response.json()
+        assert type_body["name"] == type_name
+        type_pokemon_names = [p["pokemon"]["name"] for p in type_body["pokemon"]]
+        assert pokemon_name in type_pokemon_names, (
+            f"{pokemon_name} не найден в списке покемонов типа {type_name}"
+        )
+
+
 
 
 

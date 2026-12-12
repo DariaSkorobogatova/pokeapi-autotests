@@ -2,6 +2,7 @@
 import pytest
 from urllib.parse import urlparse, parse_qs
 from config import MAX_RESPONSE_TIME_SECONDS
+from models.pokemon import Pokemon
 
 
 def test_get_pokemon_by_name_returns_200(pokeapi):
@@ -252,6 +253,13 @@ def test_get_pokemon_type_urls_lead_to_matching_types(pokeapi):
         assert pokemon_name in type_pokemon_names, (
             f"{pokemon_name} не найден в списке покемонов типа {type_name}"
         )
+
+
+def test_get_pokemon_response_matches_schema(pokeapi):
+    response = pokeapi.get_pokemon("pikachu")
+
+    assert response.status_code == 200
+    Pokemon.model_validate(response.json())
 
 
 

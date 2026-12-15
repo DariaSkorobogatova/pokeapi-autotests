@@ -255,8 +255,9 @@ def test_get_pokemon_type_urls_lead_to_matching_types(pokeapi):
         )
 
 
-def test_get_pokemon_response_matches_schema(pokeapi):
-    response = pokeapi.get_pokemon("pikachu")
+@pytest.mark.parametrize("name", ["pikachu", "bulbasaur", "charmander"])
+def test_get_pokemon_response_matches_schema(pokeapi, name):
+    response = pokeapi.get_pokemon(name)
 
     assert response.status_code == 200
     Pokemon.model_validate(response.json())

@@ -35,3 +35,26 @@ class PokemonList(BaseModel):
     next: str | None
     previous: str | None
     results: list[NamedResource]
+
+
+class TypeName(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    name: str
+    language: NamedResource
+
+
+class TypePokemon(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    slot: int
+    pokemon: NamedResource
+
+
+class Type(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    id: int
+    name: str
+    names: list[TypeName]
+    pokemon: list[TypePokemon]

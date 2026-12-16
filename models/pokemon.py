@@ -26,3 +26,12 @@ class Pokemon(BaseModel):
     height: int
     weight: int
     types: list[PokemonTypeSlot]
+
+
+class PokemonList(BaseModel):
+    model_config = ConfigDict(strict=True)
+
+    count: int
+    next: str | None
+    previous: str | None
+    results: list[NamedResource]

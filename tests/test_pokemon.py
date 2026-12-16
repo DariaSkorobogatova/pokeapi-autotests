@@ -2,7 +2,7 @@
 import pytest
 from urllib.parse import urlparse, parse_qs
 from config import MAX_RESPONSE_TIME_SECONDS
-from models.pokemon import Pokemon
+from models.pokemon import Pokemon, PokemonList
 
 
 def test_get_pokemon_by_name_returns_200(pokeapi):
@@ -263,7 +263,12 @@ def test_get_pokemon_response_matches_schema(pokeapi, name):
     Pokemon.model_validate(response.json())
 
 
+@pytest.mark.parametrize("limit, offset", [(5, 0), (3, 100)])
+def test_get_pokemon_list_matches_schema(pokeapi, limit, offset):
+    response = pokeapi.get_pokemon_list(limit=limit, offset=offset)
 
+    assert response.status_code == 200
+    PokemonList.model_validate(response.json())
 
 
 

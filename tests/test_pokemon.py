@@ -176,7 +176,7 @@ def test_get_pokemon_list_last_page_has_no_next(pokeapi):
 
 def test_get_pokemon_list_offset_beyond_end_returns_empty_results(pokeapi):
     first_response = pokeapi.get_pokemon_list()
-    assert first_response.status_code == 200
+    assert_status(first_response, 200)
     total_pokemon = first_response.json()["count"]
 
     # берем такой offset, чтобы оказаться за пределами последней страницы

@@ -42,7 +42,7 @@ def test_get_pokemon_returns_json_content_type(pokeapi):
 def test_get_unknown_pokemon_returns_404(pokeapi):
     response = pokeapi.get_pokemon("definitely-not-a-pokemon")
 
-    assert_status(response, 404)
+    assert_not_found(response)
 
 
 @pytest.mark.parametrize("name, expected_id", [
@@ -88,8 +88,7 @@ def test_get_pokemon_type_by_name(pokeapi, name, expected_type):
 @pytest.mark.parametrize("wrong_id", [pytest.param(0, marks=pytest.mark.negative), -1, 5000, 99_999])
 def test_get_pokemon_by_invalid_id_returns_404(pokeapi, wrong_id):
     response = pokeapi.get_pokemon(wrong_id)
-    assert_status(response, 404)
-    assert response.json()["message"] == "Not Found"
+    assert_not_found(response)
 
 
 @pytest.mark.smoke

@@ -3,7 +3,7 @@ import pytest
 from urllib.parse import urlparse, parse_qs
 from config import MAX_RESPONSE_TIME_SECONDS
 from models.pokemon import Pokemon, PokemonList, Type
-from assertions.response_checks import assert_status, assert_not_found
+from assertions.response_checks import assert_status, assert_not_found, assert_matches_schema
 
 
 def test_get_pokemon_by_name_returns_200(pokeapi):
@@ -257,24 +257,21 @@ def test_get_pokemon_type_urls_lead_to_matching_types(pokeapi):
 def test_get_pokemon_response_matches_schema(pokeapi, name):
     response = pokeapi.get_pokemon(name)
 
-    assert_status(response, 200)
-    Pokemon.model_validate(response.json())
+    assert_matches_schema(response, Pokemon)
 
 
 @pytest.mark.parametrize("limit, offset", [(5, 0), (3, 100)])
 def test_get_pokemon_list_matches_schema(pokeapi, limit, offset):
     response = pokeapi.get_pokemon_list(limit=limit, offset=offset)
 
-    assert_status(response, 200)
-    PokemonList.model_validate(response.json())
+    assert_matches_schema(response, PokemonList)
 
 
 @pytest.mark.parametrize("type_name", ["electric", "water", "grass", "fire"])
 def test_get_type_matches_schema(pokeapi, type_name):
     response = pokeapi.get_type(type_name)
 
-    assert_status(response, 200)
-    Type.model_validate(response.json())
+    assert_matches_schema(response, Type)
 
 
 

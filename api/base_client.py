@@ -1,18 +1,32 @@
 """Базовый HTTP-клиент: общая логика для API"""
+import logging
 
 import requests
+
+logger = logging.getLogger(__name__)
 
 
 class BaseClient:
     def __init__(self, base_url: str, timeout: int = 10):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        # Session переиспользует соединение, поэтому тесты работают быстрее
         self.session = requests.Session()
 
     def get(self, path: str, **kwargs) -> requests.Response:
         url = f"{self.base_url}/{path.lstrip('/')}"
-        return self.session.get(url, timeout=self.timeout, **kwargs)
+        return self._send(url, **kwargs)
 
     def get_by_url(self, url: str) -> requests.Response:
-        return self.session.get(url, timeout=self.timeout)
+        return self._send(url)
+
+    def _send(self, url: str, **kwargs) -> requests.Response:
+        logger.info("GET %s params=%s", url, kwargs.get("params"))
+        response = self.session.get(url, timeout=self.timeout, **kwargs)
+        logger.info(
+            "-> %s %s (%.3f s)",
+            response.status_code,
+            response.url,
+            response.elapsed.total_seconds(),
+        )
+        return response
+

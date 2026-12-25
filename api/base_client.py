@@ -1,7 +1,7 @@
 """Базовый HTTP-клиент: общая логика для API"""
 import logging
-
 import requests
+import allure
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +16,7 @@ class BaseClient:
         url = f"{self.base_url}/{path.lstrip('/')}"
         return self._send(url, **kwargs)
 
+    @allure.step("Перейти по ссылке {url}")
     def get_by_url(self, url: str) -> requests.Response:
         return self._send(url)
 

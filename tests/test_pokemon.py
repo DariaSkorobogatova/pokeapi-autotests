@@ -1,5 +1,6 @@
 """Тесты эндпоинта /pokemon/{name_or_id}."""
 import pytest
+import allure
 from urllib.parse import urlparse, parse_qs
 from config import MAX_RESPONSE_TIME_SECONDS
 from models.pokemon import Pokemon, PokemonList, Type
@@ -118,11 +119,12 @@ def test_get_pokemon_list_offset_shifts_results(pokeapi):
     full_response = pokeapi.get_pokemon_list(limit=10, offset=0)
     shifted_response = pokeapi.get_pokemon_list(limit=10, offset=shift)
 
-    assert_status(full_response, 200)
-    assert_status(shifted_response, 200)
-    full_list = full_response.json()["results"]
-    shifted_list = shifted_response.json()["results"]
-    assert shifted_list[0] == full_list[shift]
+    with allure.step(f"Проверить, что со сдвигом на {shift} первым идёт элемент с индексом {shift}"):
+        assert_status(full_response, 200)
+        assert_status(shifted_response, 200)
+        full_list = full_response.json()["results"]
+        shifted_list = shifted_response.json()["results"]
+        assert shifted_list[0] == full_list[shift]
 
 
 def test_get_pokemon_list_offset_24th_pokemon_is_pikachu(pokeapi):
@@ -150,41 +152,46 @@ def test_get_pokemon_list_next_points_to_following_page(pokeapi):
 
     response = pokeapi.get_pokemon_list(limit=limit, offset=offset)
 
-    assert_status(response, 200)
-    next_url: str = response.json()["next"]
-    # parse_qs превращает query-параметры в словарь: {"offset": ["15"], "limit": ["5"]}
-    next_params = parse_qs(urlparse(next_url).query)
-    # значения приходят строками и в списках, поэтому сравниваем со списком из строки
-    assert next_params["offset"] == [str(offset + limit)]
-    assert next_params["limit"] == [str(limit)]
+    with allure.step("Проверить параметры offset и limit в ссылке next"):
+        assert_status(response, 200)
+        next_url: str = response.json()["next"]
+        # parse_qs превращает query-параметры в словарь: {"offset": ["15"], "limit": ["5"]}
+        next_params = parse_qs(urlparse(next_url).query)
+        # значения приходят строками и в списках, поэтому сравниваем со списком из строки
+        assert next_params["offset"] == [str(offset + limit)]
+        assert next_params["limit"] == [str(limit)]
 
 
 def test_get_pokemon_list_last_page_has_no_next(pokeapi):
     limit = 5
 
-    first_response = pokeapi.get_pokemon_list()
-    assert_status(first_response, 200)
-    total_pokemon = first_response.json()["count"]
+    with allure.step("Узнать общее количество покемонов"):
+        first_response = pokeapi.get_pokemon_list()
+        assert_status(first_response, 200)
+        total_pokemon = first_response.json()["count"]
 
     # берем такой offset, чтобы оказаться на последней странице, а не за ее пределами
-    last_response = pokeapi.get_pokemon_list(limit=limit, offset=total_pokemon - limit)
-    assert_status(last_response, 200)
-    body = last_response.json()
-    assert body["next"] is None
-    assert len(body["results"]) == limit
+    with allure.step("Проверить последнюю страницу: есть limit покемонов и нет ссылки next"):
+        last_response = pokeapi.get_pokemon_list(limit=limit, offset=total_pokemon - limit)
+        assert_status(last_response, 200)
+        body = last_response.json()
+        assert body["next"] is None
+        assert len(body["results"]) == limit
 
 
 def test_get_pokemon_list_offset_beyond_end_returns_empty_results(pokeapi):
-    first_response = pokeapi.get_pokemon_list()
-    assert_status(first_response, 200)
-    total_pokemon = first_response.json()["count"]
+    with allure.step("Узнать общее количество покемонов"):
+        first_response = pokeapi.get_pokemon_list()
+        assert_status(first_response, 200)
+        total_pokemon = first_response.json()["count"]
 
     # берем такой offset, чтобы оказаться за пределами последней страницы
-    response = pokeapi.get_pokemon_list(offset=total_pokemon)
-    assert_status(response, 200)
-    body = response.json()
-    assert body["next"] is None
-    assert body["results"] == []
+    with allure.step("Проверить, что за пределами списка нет ссылки next и результатов"):
+        response = pokeapi.get_pokemon_list(offset=total_pokemon)
+        assert_status(response, 200)
+        body = response.json()
+        assert body["next"] is None
+        assert body["results"] == []
 
 
 def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
@@ -192,20 +199,25 @@ def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
     offset = 100
 
     first_page_response = pokeapi.get_pokemon_list(limit=limit, offset=offset)
-    assert_status(first_page_response, 200)
-    body = first_page_response.json()
-    first_page_names = [pokemon["name"] for pokemon in body["results"]]
-    next_url: str = body["next"]
 
-    second_page_response = pokeapi.get_by_url(next_url)
-    assert_status(second_page_response, 200)
-    body = second_page_response.json()
-    second_page_names = [pokemon["name"] for pokemon in body["results"]]
-    assert len(second_page_names) == limit
-    # пересечение множеств, если общих покемонов нет, получаем пустое множество set()
-    common = set(first_page_names) & set(second_page_names)
-    # пустое множество - это False, а not False - это True, соответственно assert пройдет
-    assert not common, f"Покемоны повторяются на обеих страницах: {common}"
+    with allure.step("Проверить первую страницу и запомнить имена покемонов"):
+        assert_status(first_page_response, 200)
+        body = first_page_response.json()
+        first_page_names = [pokemon["name"] for pokemon in body["results"]]
+        next_url: str = body["next"]
+
+    with allure.step("Перейти по ссылке next на вторую страницу"):
+        second_page_response = pokeapi.get_by_url(next_url)
+        assert_status(second_page_response, 200)
+        body = second_page_response.json()
+        second_page_names = [pokemon["name"] for pokemon in body["results"]]
+        assert len(second_page_names) == limit
+
+    with allure.step("Проверить, что на страницах нет повторяющихся покемонов"):
+        # пересечение множеств, если общих покемонов нет, получаем пустое множество set()
+        common = set(first_page_names) & set(second_page_names)
+        # пустое множество - это False, а not False - это True, соответственно assert пройдет
+        assert not common, f"Покемоны повторяются на обеих страницах: {common}"
 
 
 @pytest.mark.parametrize("type, expected_name", [
@@ -242,15 +254,16 @@ def test_get_pokemon_type_urls_lead_to_matching_types(pokeapi):
 
     for entry in pokemon_response.json()["types"]:
         type_name = entry["type"]["name"]
-        type_response = pokeapi.get_by_url(entry["type"]["url"])
+        with allure.step(f"Проверить тип {type_name} по ссылке из карточки покемона"):
+            type_response = pokeapi.get_by_url(entry["type"]["url"])
 
-        assert_status(type_response, 200)
-        type_body = type_response.json()
-        assert type_body["name"] == type_name
-        type_pokemon_names = [p["pokemon"]["name"] for p in type_body["pokemon"]]
-        assert pokemon_name in type_pokemon_names, (
-            f"{pokemon_name} не найден в списке покемонов типа {type_name}"
-        )
+            assert_status(type_response, 200)
+            type_body = type_response.json()
+            assert type_body["name"] == type_name
+            type_pokemon_names = [p["pokemon"]["name"] for p in type_body["pokemon"]]
+            assert pokemon_name in type_pokemon_names, (
+                f"{pokemon_name} не найден в списке покемонов типа {type_name}"
+            )
 
 
 @pytest.mark.parametrize("name", ["pikachu", "bulbasaur", "charmander"])

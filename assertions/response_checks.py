@@ -15,6 +15,3 @@ def assert_not_found(response) -> None:
 def assert_matches_schema(response, model: type[BaseModel]) -> None:
     assert_status(response, 200)
     model.model_validate(response.json())
-
-
-    

@@ -1,10 +1,13 @@
 """Тесты эндпоинта /pokemon/{name_or_id}."""
-import pytest
+
+from urllib.parse import parse_qs, urlparse
+
 import allure
-from urllib.parse import urlparse, parse_qs
+import pytest
+
+from assertions.response_checks import assert_matches_schema, assert_not_found, assert_status
 from config import MAX_RESPONSE_TIME_SECONDS
 from models.pokemon import Pokemon, PokemonList, Type
-from assertions.response_checks import assert_status, assert_not_found, assert_matches_schema
 
 
 def test_get_pokemon_by_name_returns_200(pokeapi):
@@ -46,13 +49,10 @@ def test_get_unknown_pokemon_returns_404(pokeapi):
     assert_not_found(response)
 
 
-@pytest.mark.parametrize("name, expected_id", [
-    ("ditto", 132),
-    ("eevee", 133),
-    ("vaporeon", 134),
-    ("flareon", 136),
-    ("porygon", 137)
-])
+@pytest.mark.parametrize(
+    "name, expected_id",
+    [("ditto", 132), ("eevee", 133), ("vaporeon", 134), ("flareon", 136), ("porygon", 137)],
+)
 def test_get_pokemons_by_name_returns_correct_ids(pokeapi, name, expected_id):
     response = pokeapi.get_pokemon(name)
 
@@ -71,11 +71,9 @@ def test_time_to_first_byte_get_pokemon_by_name(pokeapi):
     )
 
 
-@pytest.mark.parametrize("name, expected_type", [
-    ("pikachu", "electric"),
-    ("bulbasaur", "grass"),
-    ("charmander", "fire")
-])
+@pytest.mark.parametrize(
+    "name, expected_type", [("pikachu", "electric"), ("bulbasaur", "grass"), ("charmander", "fire")]
+)
 def test_get_pokemon_type_by_name(pokeapi, name, expected_type):
     response = pokeapi.get_pokemon(name)
 
@@ -220,12 +218,15 @@ def test_get_pokemon_list_next_page_has_no_previous_page_pokemons(pokeapi):
         assert not common, f"Покемоны повторяются на обеих страницах: {common}"
 
 
-@pytest.mark.parametrize("type, expected_name", [
-    pytest.param("electric", "pikachu", marks=pytest.mark.smoke),
-    ("water", "squirtle"),
-    ("grass", "bulbasaur"),
-    ("fire", "charmander")
-])
+@pytest.mark.parametrize(
+    "type, expected_name",
+    [
+        pytest.param("electric", "pikachu", marks=pytest.mark.smoke),
+        ("water", "squirtle"),
+        ("grass", "bulbasaur"),
+        ("fire", "charmander"),
+    ],
+)
 def test_get_type_contains_expected_pokemon(pokeapi, type, expected_name):
     response = pokeapi.get_type(type)
 
@@ -285,15 +286,3 @@ def test_get_type_matches_schema(pokeapi, type_name):
     response = pokeapi.get_type(type_name)
 
     assert_matches_schema(response, Type)
-
-
-
-
-
-
-
-
-
-
-
-

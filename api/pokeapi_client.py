@@ -1,4 +1,5 @@
 """Клиент для PokeAPI (https://pokeapi.co/docs/v2)"""
+
 import allure
 import requests
 
@@ -22,4 +23,3 @@ class PokeApiClient(BaseClient):
     @allure.step("Получить способность {name_or_id}")
     def get_ability(self, name_or_id: str | int) -> requests.Response:
         return self.get(f"/ability/{name_or_id}")
-

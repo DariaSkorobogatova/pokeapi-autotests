@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 class NamedResource(BaseModel):
     """Ссылка на другой ресурс: {"name": "...", "url": "..."}."""
+
     model_config = ConfigDict(strict=True)
 
     name: str

@@ -1,7 +1,9 @@
 """Базовый HTTP-клиент: общая логика для API"""
+
 import logging
-import requests
+
 import allure
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -30,4 +32,3 @@ class BaseClient:
             response.elapsed.total_seconds(),
         )
         return response
-
